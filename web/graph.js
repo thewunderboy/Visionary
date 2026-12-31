@@ -8,7 +8,7 @@ function box(x,y,w,h,fill,r=0,st='none',op=1,sw=1){add(`<rect x="${x}" y="${y}" 
 function dot(x,y,r,c,o=1,st='none',sw=1){add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}" stroke="${st}" stroke-width="${sw}"/>`)}
 function path(d,c,w=1,o=1,f='none',extra=''){add(`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`)}
 function ln(x,y,a,b,c,w=1,o=1,d=''){path(`M${x} ${y}L${a} ${b}`,c,w,o,'none',d?'stroke-dasharray="'+d+'"':'')}
-function txt(x,y,t,size=16,c=ink,b=0,anchor='start',ls=0,mono=false){let family=mono?'DM Mono, Menlo, monospace':size>=30?'Space Grotesk, Helvetica Neue, sans-serif':'Inter, Helvetica Neue, Arial, sans-serif';add(`<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${b?700:400}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${c}">${t.replaceAll('&','&amp;')}</text>`)}
+function txt(x,y,t,size=16,c=ink,b=0,anchor='start',ls=0,mono=false){let family=mono?'DM Mono, Menlo, monospace':size>=30?'Space Grotesk, Helvetica Neue, sans-serif':'-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif';add(`<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${b?700:400}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${c}">${t.replaceAll('&','&amp;')}</text>`)}
 function cap(x,y,t,c=gray,a='start',z=14){txt(x,y,t,z,c,0,a,1.1,true)}
 function ellipse(x,y,rx,ry,c,o=1){add(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}"/>`)}
 function glow(x,y,r,k='sun',o=1,h=r){ellipse(x,y,r,h,'url(#'+k+')',o)}
@@ -67,8 +67,8 @@ add('<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#14151A"/><stop off
  for(let j=0;j<12;j++){
  let up=j<6,i=up?5-j:j-6,sign=up?-1:1,dist=61+i*46,yy=cy+sign*dist,c=cols[j],active=j===plan.focus; if(!visible.has(j))continue
  add('<g class="branch" data-act="area" data-i="'+j+'">')
- if(active){box(33,yy-20,184,40,c,10,c,.13);glow(132,yy,116,'sun',.095,31);}
- icon(56,yy,names[j],c,21);txt(79,yy+6,names[j],17,active?c:'#E2E3E8',active?1:0)
+ if(active){box(33,yy-20,184,40,c,10,c,.13);glow(132,yy,116,'sun',.095,21);}
+ icon(56,yy,names[j],c,21);txt(79,yy+6,names[j],19,active?c:'#E2E3E8',active?1:0)
  ln(214,yy,250,yy,c,1,.55,'2 5');dot(251,yy,2.8,c)
  let yOf=(x,offset=0)=>{
  let t=x-X, phase=j*3.12;
@@ -88,7 +88,7 @@ add('<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#14151A"/><stop off
  path(main,c,active?2:1.45,active?1:.89)
  for(let l=0;l<(active?275:55);l++){let x=X+rand()*1296;dot(x,yOf(x)+(rand()-.5)*(active?55:26)*rand(),rand()*(active?1.6:1.1),c,rand()*.78)}
  path(main,'transparent',24)
- add('<rect role="button" tabindex="0" aria-label="'+names[j]+'" data-act="area" data-i="'+j+'" x="33" y="'+(yy-21)+'" width="200" height="42" fill="transparent"/>')
+ add('<rect role="button" tabindex="0" aria-label="'+names[j]+'" data-act="area" data-i="'+j+'" x="33" y="'+(yy-21)+'" width="200" height="42" rx="9" pointer-events="all" fill="transparent"/>')
  if(active){
  let x=613,Y=yOf(x)
  add('<g class="beat">')

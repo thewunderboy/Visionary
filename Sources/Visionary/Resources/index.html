@@ -22,8 +22,8 @@ h1 svg{width:32px;height:32px;color:var(--focus)}
 .segments{border:1px solid var(--edge);padding:3px;border-radius:10px;gap:3px;background:#101116}
 .segments button{padding:8px 12px;background:none;border:none;color:var(--muted)}.segments .on{color:var(--ink);background:#32333b}
 .row,.tools,.foot{flex-wrap:wrap}.tools{justify-content:flex-end}
-.canvas{margin:0 -1%;overflow:auto}.canvas>svg{display:block;width:100%;min-width:970px}
-.branch:hover,.branch:focus{filter:brightness(1.42)}.beat{animation:pulse 1.95s ease-in-out infinite}
+.canvas{margin:0 -1%;overflow:auto}.canvas>svg{display:block;width:100%;min-width:1080px}
+.branch:hover,.branch:focus-within{filter:brightness(1.42)}.beat{animation:pulse 1.95s ease-in-out infinite}
 @keyframes pulse{0%,25%,45%,100%{opacity:1}17%,40%{opacity:.38}}
 @media(prefers-reduced-motion:reduce){.beat{animation:none}}
 .foot{border-top:1px solid var(--edge);padding-top:13px;color:var(--muted);font-size:14px}
@@ -60,7 +60,7 @@ h1 svg{width:32px;height:32px;color:var(--focus)}
 .flow{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--edge);margin-top:16px;padding-top:18px;gap:18px}
 .flow div{min-width:0;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}.flow div+div{border-left:1px solid var(--edge);padding-left:18px}
 .flow span{display:block;margin-bottom:8px;font-size:13px} .flow div:last-child span{color:var(--focus)}
-.primary{background:var(--focus);color:#101116;border:none;font-weight:650}.primary:hover{background:var(--ink)}
+.primary{background:var(--focus);color:#101116;border:none;font-weight:650}.primary:hover,.primary:focus-visible{background:var(--ink)}
 .danger{color:#ff9b93}.hint,.quiet{color:var(--muted);line-height:1.5;font-size:15px}.empty{padding:42px 18px;text-align:center;border:1px dashed var(--edge);border-radius:12px;margin:20px 0}
 dialog{width:min(640px,96vw);border:1px solid #484851;background:#17181f;border-radius:18px;color:inherit;padding:24px;max-height:92vh}dialog::backdrop{background:#04050bc4;backdrop-filter:blur(5px)}
 h2{margin:0;font-size:24px;letter-spacing:-.03em}form .between{margin-bottom:15px}
@@ -69,9 +69,16 @@ input,textarea,select{font-size:16px;background:#101116;color:var(--ink);width:1
 .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:15px}.option{flex-direction:row;align-items:center;font-size:16px;margin:6px 0;padding:6px;gap:10px}
 .actions{justify-content:flex-end;margin-top:16px}.err{color:#ffa49b;white-space:normal}
 #toast{position:fixed;z-index:8;bottom:20px;left:50%;transform:translateX(-50%);background:#f7f3ea;color:#101116;padding:12px 18px;border-radius:12px;box-shadow:0 4px 30px #0006}#toast:empty{display:none}
-@media(max-width:1050px){.head,.vision,.card>.between{align-items:flex-start;flex-direction:column}.tools{justify-content:flex-start}.flow{grid-template-columns:repeat(2,1fr)}.flow div+div{border:0;padding:0}.canvas>svg{min-width:1100px}}
+@media(max-width:1050px){.head,.vision,.card>.between{align-items:flex-start;flex-direction:column}.tools{justify-content:flex-start}.flow{grid-template-columns:repeat(2,1fr)}.flow div+div{border:0;padding:0}}
 @media(max-width:650px){main{padding:17px 15px}header{padding:10px;gap:4px}.brand{letter-spacing:.1em;font-size:12px;gap:5px;padding:0}header button{font-size:13px;padding:8px}header .row{gap:4px}.canvas>svg{min-width:1120px}.vision,.card,dialog{padding:15px}.cols{column-gap:8px}.head{gap:12px}.tools{gap:6px}button{font-size:14px;padding:10px}.mono,.crumb,.cap{font-size:12px}.flow{grid-template-columns:1fr}.foot .row{gap:12px}.option{padding:3px}.tag{font-size:10px}}
 .branch{cursor:pointer}.grid{padding-right:6px}.rule{right:6px}.trackrow{min-height:64px}
+
+.branch rect[role=button]:focus-visible{outline:none;stroke:var(--focus);stroke-width:3}
+h1:focus{outline:none}
+button:active:not(:disabled){filter:brightness(1.2)}
+dialog{overflow:auto;overscroll-behavior:contain}
+.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+#toast{pointer-events:none}
 </style></head>
 <body>
 <header><button class="brand" data-act="home" aria-label="Visionary home"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M1 4h22L5 20h14L1 4M5 4l7 13 7-13" stroke="#efb177" fill="none" stroke-width="1.7"/></svg>VISIONARY</button>
@@ -88,7 +95,7 @@ function box(x,y,w,h,fill,r=0,st='none',op=1,sw=1){add(`<rect x="${x}" y="${y}" 
 function dot(x,y,r,c,o=1,st='none',sw=1){add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}" stroke="${st}" stroke-width="${sw}"/>`)}
 function path(d,c,w=1,o=1,f='none',extra=''){add(`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`)}
 function ln(x,y,a,b,c,w=1,o=1,d=''){path(`M${x} ${y}L${a} ${b}`,c,w,o,'none',d?'stroke-dasharray="'+d+'"':'')}
-function txt(x,y,t,size=16,c=ink,b=0,anchor='start',ls=0,mono=false){let family=mono?'DM Mono, Menlo, monospace':size>=30?'Space Grotesk, Helvetica Neue, sans-serif':'Inter, Helvetica Neue, Arial, sans-serif';add(`<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${b?700:400}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${c}">${t.replaceAll('&','&amp;')}</text>`)}
+function txt(x,y,t,size=16,c=ink,b=0,anchor='start',ls=0,mono=false){let family=mono?'DM Mono, Menlo, monospace':size>=30?'Space Grotesk, Helvetica Neue, sans-serif':'-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif';add(`<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${b?700:400}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${c}">${t.replaceAll('&','&amp;')}</text>`)}
 function cap(x,y,t,c=gray,a='start',z=14){txt(x,y,t,z,c,0,a,1.1,true)}
 function ellipse(x,y,rx,ry,c,o=1){add(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}"/>`)}
 function glow(x,y,r,k='sun',o=1,h=r){ellipse(x,y,r,h,'url(#'+k+')',o)}
@@ -147,8 +154,8 @@ add('<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#14151A"/><stop off
  for(let j=0;j<12;j++){
  let up=j<6,i=up?5-j:j-6,sign=up?-1:1,dist=61+i*46,yy=cy+sign*dist,c=cols[j],active=j===plan.focus; if(!visible.has(j))continue
  add('<g class="branch" data-act="area" data-i="'+j+'">')
- if(active){box(33,yy-20,184,40,c,10,c,.13);glow(132,yy,116,'sun',.095,31);}
- icon(56,yy,names[j],c,21);txt(79,yy+6,names[j],17,active?c:'#E2E3E8',active?1:0)
+ if(active){box(33,yy-20,184,40,c,10,c,.13);glow(132,yy,116,'sun',.095,21);}
+ icon(56,yy,names[j],c,21);txt(79,yy+6,names[j],19,active?c:'#E2E3E8',active?1:0)
  ln(214,yy,250,yy,c,1,.55,'2 5');dot(251,yy,2.8,c)
  let yOf=(x,offset=0)=>{
  let t=x-X, phase=j*3.12;
@@ -168,7 +175,7 @@ add('<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#14151A"/><stop off
  path(main,c,active?2:1.45,active?1:.89)
  for(let l=0;l<(active?275:55);l++){let x=X+rand()*1296;dot(x,yOf(x)+(rand()-.5)*(active?55:26)*rand(),rand()*(active?1.6:1.1),c,rand()*.78)}
  path(main,'transparent',24)
- add('<rect role="button" tabindex="0" aria-label="'+names[j]+'" data-act="area" data-i="'+j+'" x="33" y="'+(yy-21)+'" width="200" height="42" fill="transparent"/>')
+ add('<rect role="button" tabindex="0" aria-label="'+names[j]+'" data-act="area" data-i="'+j+'" x="33" y="'+(yy-21)+'" width="200" height="42" rx="9" pointer-events="all" fill="transparent"/>')
  if(active){
  let x=613,Y=yOf(x)
  add('<g class="beat">')
@@ -322,8 +329,17 @@ function openArea(i,gid=''){
  selected=g?.id||''
  if(!keep)zoom(gid&&g?month(g.completed||g.end):g&&(day<g.start||day>g.end)?month(g.start):month(day))
  render()
+ $('h1').focus()
 }
-function back(){if(area>=0){area=-1;[first,count]=period;render()}else home()}
+function back(){
+ if(area<0)return home()
+ const previous=area
+ area=-1
+ ;[first,count]=period
+ render()
+ const target=$('.branch rect[role=button][data-i="'+previous+'"]')
+ ;(target||$('[data-act=areas]')).focus()
+}
 const spanTitle=()=>count===48&&first%12===0?Math.floor(first/12)+' – '+(Math.floor(first/12)+3):monthName(first)+(Math.floor(first/12)!==Math.floor((first+count-1)/12)?' '+Math.floor(first/12):'')+' – '+monthName(first+count-1)+' '+Math.floor((first+count-1)/12)
 function render(){
  let detail=area>=0,focus=detail?area:plan.focus
@@ -332,7 +348,7 @@ function render(){
  $('#mode').title=plan.sample?'Switch to my plan':'Switch to sample plan'
  let range=spanTitle()
  main.innerHTML=`<div class="between head"><div>${detail?button('back','‹ Life timeline','crumb'):'<span class="cap">Mission Control</span>'}
- <h1>${detail?glyph(names[area])+names[area]+(area===plan.focus?'<span class="tag">In focus</span>':''):'Life Timeline'}</h1></div>
+ <h1 tabindex="-1">${detail?glyph(names[area])+names[area]+(area===plan.focus?'<span class="tag">In focus</span>':''):'Life Timeline'}</h1></div>
  <div class="tools">${button('areas',glyph('layers')+(detail?names[area]:visible.size===12?'All 12 areas':visible.size+' selected')+' ⌄')}
  <div class="segments">${button('years','Years',count>15?'on':'')}${button('months','Months',count<=15?'on':'')}</div>
  ${button('prev','‹','','aria-label="Earlier"')}${button('dates',glyph('cal')+range)}${button('next','›','','aria-label="Later"')}</div></div>
@@ -412,7 +428,7 @@ function backup(){
  if(file.size>5000000)throw Error('Choose a JSON file smaller than 5 MB.')
  const p=validate(JSON.parse(await file.text()))
  if(p.sample!==plan.sample)throw Error('Switch to '+(p.sample?'Sample':'My plan')+' before importing this backup.')
- await commit(p);home()
+ await commit(p);visible=all();home()
  },'Restore JSON')
 }
 function failure(e){const msg=e.message||String(e);if(dialog.open)form.querySelector('.err').textContent=msg;else notify(msg)}
@@ -467,12 +483,17 @@ async function act(el){
  if(!barRange(obj.start,obj.end))zoom(month(obj.start))
  render();$('.card').scrollIntoView({block:'nearest'});return}
  case 'deleteGoal':return modal('Delete this goal?','<p>'+esc(g.title)+'</p>',()=>mutate((_,a)=>a.missions.forEach(m=>m.goals=m.goals.filter(x=>x.id!==g.id))),'Delete goal')
- case 'finish':if(!g.completed)return modal('Record achievement',input('Actual completion date','completed',day,'date')+'<p class="hint">This sets progress to '+g.target+' and records the milestone. The original deadline stays in the plan.</p>',f=>mutate((_,a)=>{
+ case 'finish':
+ if(g.completed){
+ await mutate((_,a)=>{a.missions.flatMap(m=>m.goals).find(x=>x.id===selected).completed=''})
+ break
+ }
+ return modal('Record achievement',input('Actual completion date','completed',day,'date')+'<p class="hint">This sets progress to '+g.target+' and records the milestone. The original deadline stays in the plan.</p>',f=>mutate((_,a)=>{
  const x=a.missions.flatMap(m=>m.goals).find(q=>q.id===selected);x.done=x.target;x.completed=f.completed
  }),'Confirm completion')
  case 'plus':case 'minus':await mutate((_,a)=>{
  const x=a.missions.flatMap(m=>m.goals).find(q=>q.id===selected)
- x.completed='';x.done+=action==='plus'?1:action==='minus'?-1:0
+ x.completed='';x.done+=action==='plus'?1:-1
  });break
  default:return
  }

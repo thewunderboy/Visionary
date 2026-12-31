@@ -17,8 +17,17 @@ function openArea(i,gid=''){
  selected=g?.id||''
  if(!keep)zoom(gid&&g?month(g.completed||g.end):g&&(day<g.start||day>g.end)?month(g.start):month(day))
  render()
+ $('h1').focus()
 }
-function back(){if(area>=0){area=-1;[first,count]=period;render()}else home()}
+function back(){
+ if(area<0)return home()
+ const previous=area
+ area=-1
+ ;[first,count]=period
+ render()
+ const target=$('.branch rect[role=button][data-i="'+previous+'"]')
+ ;(target||$('[data-act=areas]')).focus()
+}
 const spanTitle=()=>count===48&&first%12===0?Math.floor(first/12)+' – '+(Math.floor(first/12)+3):monthName(first)+(Math.floor(first/12)!==Math.floor((first+count-1)/12)?' '+Math.floor(first/12):'')+' – '+monthName(first+count-1)+' '+Math.floor((first+count-1)/12)
 function render(){
  let detail=area>=0,focus=detail?area:plan.focus
@@ -27,7 +36,7 @@ function render(){
  $('#mode').title=plan.sample?'Switch to my plan':'Switch to sample plan'
  let range=spanTitle()
  main.innerHTML=`<div class="between head"><div>${detail?button('back','‹ Life timeline','crumb'):'<span class="cap">Mission Control</span>'}
- <h1>${detail?glyph(names[area])+names[area]+(area===plan.focus?'<span class="tag">In focus</span>':''):'Life Timeline'}</h1></div>
+ <h1 tabindex="-1">${detail?glyph(names[area])+names[area]+(area===plan.focus?'<span class="tag">In focus</span>':''):'Life Timeline'}</h1></div>
  <div class="tools">${button('areas',glyph('layers')+(detail?names[area]:visible.size===12?'All 12 areas':visible.size+' selected')+' ⌄')}
  <div class="segments">${button('years','Years',count>15?'on':'')}${button('months','Months',count<=15?'on':'')}</div>
  ${button('prev','‹','','aria-label="Earlier"')}${button('dates',glyph('cal')+range)}${button('next','›','','aria-label="Later"')}</div></div>
@@ -107,7 +116,7 @@ function backup(){
  if(file.size>5000000)throw Error('Choose a JSON file smaller than 5 MB.')
  const p=validate(JSON.parse(await file.text()))
  if(p.sample!==plan.sample)throw Error('Switch to '+(p.sample?'Sample':'My plan')+' before importing this backup.')
- await commit(p);home()
+ await commit(p);visible=all();home()
  },'Restore JSON')
 }
 function failure(e){const msg=e.message||String(e);if(dialog.open)form.querySelector('.err').textContent=msg;else notify(msg)}
@@ -162,12 +171,17 @@ async function act(el){
  if(!barRange(obj.start,obj.end))zoom(month(obj.start))
  render();$('.card').scrollIntoView({block:'nearest'});return}
  case 'deleteGoal':return modal('Delete this goal?','<p>'+esc(g.title)+'</p>',()=>mutate((_,a)=>a.missions.forEach(m=>m.goals=m.goals.filter(x=>x.id!==g.id))),'Delete goal')
- case 'finish':if(!g.completed)return modal('Record achievement',input('Actual completion date','completed',day,'date')+'<p class="hint">This sets progress to '+g.target+' and records the milestone. The original deadline stays in the plan.</p>',f=>mutate((_,a)=>{
+ case 'finish':
+ if(g.completed){
+ await mutate((_,a)=>{a.missions.flatMap(m=>m.goals).find(x=>x.id===selected).completed=''})
+ break
+ }
+ return modal('Record achievement',input('Actual completion date','completed',day,'date')+'<p class="hint">This sets progress to '+g.target+' and records the milestone. The original deadline stays in the plan.</p>',f=>mutate((_,a)=>{
  const x=a.missions.flatMap(m=>m.goals).find(q=>q.id===selected);x.done=x.target;x.completed=f.completed
  }),'Confirm completion')
  case 'plus':case 'minus':await mutate((_,a)=>{
  const x=a.missions.flatMap(m=>m.goals).find(q=>q.id===selected)
- x.completed='';x.done+=action==='plus'?1:action==='minus'?-1:0
+ x.completed='';x.done+=action==='plus'?1:-1
  });break
  default:return
  }

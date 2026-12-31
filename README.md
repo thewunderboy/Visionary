@@ -1,4 +1,4 @@
-# Visionary • Mission Control 0.1
+# Visionary • Mission Control 1.0
 
 ## First run on Mac
 
@@ -6,11 +6,11 @@
 2. Choose the Visionary executable and My Mac, then press Command-R. The deployment target is macOS 13 or later. This project has no third-party dependencies.
 3. Open Career in the demo to test the timeline. Select Open my plan to create your own workspace. Select a branch, edit its vision, add a mission, then use + Goal. No account or GitHub setup is needed.
 
-You can also run the project from Terminal in this folder with `swift run Visionary` when a compatible macOS Swift toolchain is installed. This is source code for local development. There is no signed binary in the archive.
+You can also run the project from Terminal in this folder with `swift run Visionary` when a compatible macOS Swift toolchain is installed. This is source code for local development. The project archive contains source only.
 
 ## Standalone preview
 
-Open Sources/Visionary/Resources/index.html in a current desktop browser. The standalone Visionary.html download is identical. It runs without a server. Your browser may restrict or clear local file storage. If you see Session only, export before closing. Use a stable filename and browser profile.
+Open Sources/Visionary/Resources/index.html in a current desktop browser. It runs without a server. Your browser may restrict or clear local file storage. If you see Session only, export before closing. Use a stable filename and browser profile.
 
 ## Storage
 
@@ -25,8 +25,18 @@ Open Sources/Visionary/Resources/index.html in a current desktop browser. The st
 
 Edit web/graph.js for the vector timeline, web/app.js for controls, web/model.js for storage and validation, and web/style.css for presentation. Run `sh build.sh` after changing web source to refresh the bundled page. The generated page is shared by Xcode and the standalone version. Run `node test.cjs` for the model tests with Node 20 or newer. No Node runtime is required to use the app.
 
-Sources/Visionary/Visionary.swift hosts the page in SwiftUI and WebKit. The native bridge reads and saves workspace JSON and opens a save panel for exports. Preserve the schema version and stable area order when evolving it. Add migrations before changing field names. Use a dedicated private repository later if needed.
+Sources/Visionary/Visionary.swift hosts the page in SwiftUI and WebKit. The native bridge reads and saves workspace JSON and opens a save panel for exports. Preserve the schema version and stable area order when evolving it. Add migrations before changing field names.
 
 ## Verification
 
 Checked the interactive page in Chromium and ran the JS tests on Linux. The Swift target still needs macOS verification. First verify that you can save, quit and reopen the native app. Then test JSON export and restore in the sample workspace before entering real goals. The preview and the native build have separate storage.
+
+## Release on macOS
+
+Run `bash Install.command --build-only` from a graphical macOS 13+ session with Xcode 15+ command line tools and Python 3. The build targets the Mac's architecture. It signs locally with an ad hoc signature, runs check.js inside the packaged WKWebView with disposable storage, and verifies the read-only mounted image, signature and version. This is a local build without Developer ID signing or Apple notarization. Leave Gatekeeper enabled.
+
+The outputs are `dist/Visionary-1.0.dmg` and `dist/Visionary-1.0-Project.zip`. Run `bash Install.command` to also install in ~/Applications and launch. Quit a running copy first. The installer moves an existing copy to a uniquely named backup directory and leaves plan files alone. Check that the window appears and click through the timeline manually.
+
+For portable verification run `sh build.sh`, `node test.cjs` and `python3 browser_test.py` with Playwright and Chromium installed. The browser test uses a temporary profile, checks the bundled page with automated pointer input, restarts Chromium and verifies export contents and JSON restore. Run `python3 package.py` to generate and check the source archive separately.
+
+The GitHub Actions workflow runs on a push to the `visionary-v1-macos` branch or by manual dispatch once on the default branch. It retains the verified DMG and source ZIP as build artifacts. It does not publish a release or install on a personal Mac.

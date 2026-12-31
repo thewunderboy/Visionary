@@ -34,7 +34,12 @@ struct TimelineWindow: NSViewRepresentable {
         let web = WKWebView(frame: .zero, configuration: config)
         web.uiDelegate = context.coordinator
         web.navigationDelegate = context.coordinator
-        guard let page = Bundle.module.url(forResource: "index", withExtension: "html", subdirectory: "Resources") else {
+        #if SWIFT_PACKAGE
+        let resource = Bundle.module.url(forResource: "index", withExtension: "html", subdirectory: "Resources")
+        #else
+        let resource = Bundle.main.url(forResource: "index", withExtension: "html")
+        #endif
+        guard let page = resource else {
             web.loadHTMLString("<p>Missing interface. Run sh build.sh in the project folder and rebuild.</p>", baseURL: nil)
             return web
         }
@@ -47,7 +52,36 @@ struct TimelineWindow: NSViewRepresentable {
 
 @MainActor
 final class LocalStore: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNavigationDelegate {
+    private let checking = CommandLine.arguments.contains("--check")
+    private let testDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard checking else { return }
+        do {
+            guard let script = Bundle.main.url(forResource: "check", withExtension: "js") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            let body = try String(contentsOf: script, encoding: .utf8)
+            webView.callAsyncJavaScript(body, arguments: [:], in: nil, in: .page) { result in
+                try? FileManager.default.removeItem(at: self.testDir)
+                if case .success(let value) = result, value as? String == "PASS" {
+                    print("Packaged WebKit checks passed")
+                    exit(0)
+                }
+                NSLog("WebKit check failed: %@", String(describing: result))
+                exit(1)
+            }
+        } catch {
+            NSLog("WebKit check unavailable: %@", error.localizedDescription)
+            exit(1)
+        }
+    }
+
     private func storeURL() throws -> URL {
+        if checking {
+            try FileManager.default.createDirectory(at: testDir, withIntermediateDirectories: true)
+            return testDir.appendingPathComponent("workspace.json")
+        }
         let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                appropriateFor: nil, create: true)
         let dir = base.appendingPathComponent("Visionary", isDirectory: true)

@@ -1,0 +1,27 @@
+name: Verify Visionary on macOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [visionary-v1-macos]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build, exercise packaged WebKit and verify disk image
+        run: bash Install.command --build-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Visionary-1.0-macOS
+          if-no-files-found: error
+          path: |
+            dist/Visionary-1.0.dmg
+            dist/Visionary-1.0-Project.zip

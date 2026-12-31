@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101116">
+<title>Visionary · Mission Control</title><style>
+:root{color-scheme:dark;--ink:#f7f3ea;--muted:#b2b2bc;--edge:#35353d;--gold:#ffda54;--focus:#ffda54;--peach:#efb177;font:16px -apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif;background:#0d0e13;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 45% 46%,#17192177,transparent 72%),linear-gradient(#14151a,#0a0c11 52%,#101116)}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--edge);background:#1a1b21;border-radius:9px;padding:10px 13px;min-width:0}
+button,select,[role=button]{cursor:pointer}button{display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:.17s;background:#191a20;font-size:15px}
+button:hover,button:focus-visible{border-color:#928c7a;background:#292a31}button:disabled{opacity:.43;cursor:default}button svg{flex-shrink:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header,.between,.row,.tools,.foot,.segments{display:flex;align-items:center;gap:10px}
+header,.between,.foot{justify-content:space-between}
+header{padding:12px 3%;border-bottom:1px solid var(--edge)}
+.brand{font:15px Menlo,monospace;letter-spacing:.3em;gap:12px;padding-left:0}
+.brand,.flat,.crumb,.bare{background:transparent;border-color:transparent}
+#mode,.crumb,.cap{color:var(--peach)}
+main{max-width:1860px;margin:auto;padding:24px 3% 20px}
+.mono,.cap,.crumb,.tag,.tick,.stamp,.type{font:14px 'DM Mono',Menlo,monospace;letter-spacing:.055em;text-transform:uppercase}
+.crumb{padding:0;margin:0}.head{margin-bottom:14px;gap:16px}
+h1{font-size:clamp(30px,3vw,46px);margin:9px 0 0;letter-spacing:-.045em;display:flex;align-items:center;gap:14px;line-height:1.08}
+h1 svg{width:32px;height:32px;color:var(--focus)}
+.segments{border:1px solid var(--edge);padding:3px;border-radius:10px;gap:3px;background:#101116}
+.segments button{padding:8px 12px;background:none;border:none;color:var(--muted)}.segments .on{color:var(--ink);background:#32333b}
+.row,.tools,.foot{flex-wrap:wrap}.tools{justify-content:flex-end}
+.canvas{margin:0 -1%;overflow:auto}.canvas>svg{display:block;width:100%;min-width:970px}
+.branch:hover,.branch:focus{filter:brightness(1.42)}.beat{animation:pulse 1.95s ease-in-out infinite}
+@keyframes pulse{0%,25%,45%,100%{opacity:1}17%,40%{opacity:.38}}
+@media(prefers-reduced-motion:reduce){.beat{animation:none}}
+.foot{border-top:1px solid var(--edge);padding-top:13px;color:var(--muted);font-size:14px}
+.foot .row{gap:20px}.flat{color:var(--focus)}
+.vision,.card{padding:22px 24px;border:1px solid #414037;border-radius:15px;background:linear-gradient(109deg,#25221c,#16171d 64%);margin:23px 0}
+.vision strong{font-size:clamp(18px,1.55vw,26px);display:block;margin-top:9px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.vision .mono,.card .mono{color:var(--focus)}.vision .row{flex-shrink:0}
+.table{overflow-x:auto;margin-top:18px}.grid{min-width:920px;--col:clamp(320px,29%,455px);position:relative}
+.trackrow{display:grid;grid-template-columns:var(--col) 1fr;min-height:60px;align-items:stretch}
+.track{position:relative;display:flex;align-items:center;border-right:1px solid #313139;background-image:linear-gradient(to right,#35353e 1px,transparent 1px);background-size:var(--step) 100%}
+.trackrow.axis{min-height:57px;border-bottom:1px solid var(--edge)}
+.axis .track{align-items:flex-end;background:none}.tick{color:var(--muted);padding:8px 0;font-size:13px;white-space:nowrap}
+.axis .mono{align-self:end;padding-bottom:10px;color:var(--muted)}
+.rule{position:absolute;inset:0 0 0 var(--col);pointer-events:none}
+.now{position:absolute;bottom:0;top:25px;width:1px;background:#ffffffab}
+.stamp{position:absolute;top:0;color:#151515;background:#f8f3e9;border-radius:6px;font-size:12px;padding:5px 8px;white-space:nowrap;transform:translateX(-50%)}
+.now:before{content:'';position:absolute;top:59px;left:-6px;background:white;border-radius:100%;width:13px;height:13px;box-shadow:0 0 0 7px #fff3,0 0 30px 8px #ffdfa8}
+.mission{border-top:1px solid var(--edge)}.mname,.goal{display:flex;align-items:center;margin-right:14px;min-width:0;gap:6px}
+.mname>button:first-child,.goal{text-align:left;justify-content:flex-start;flex:1;min-width:0;overflow-wrap:anywhere}
+.mname>button:first-child{font-size:18px;font-weight:650;padding-left:5px}
+.mname button:last-child{font-size:21px;padding:3px 10px;color:var(--focus)}
+.goal{align-self:center;padding:11px 9px;gap:12px}
+.goal.sel{background:color-mix(in srgb,var(--focus) 10%,transparent);color:var(--focus);border-color:color-mix(in srgb,var(--focus) 25%,transparent)}
+.tag,.type{border-radius:6px;padding:5px 9px;font-size:12px;color:var(--focus);background:color-mix(in srgb,var(--focus) 10%,transparent);letter-spacing:.07em}
+.type{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent)}
+.line,.bar{position:absolute;left:var(--x);width:var(--w);background:var(--focus);height:1.5px;box-shadow:0 0 9px color-mix(in srgb,var(--focus) 35%,transparent)}
+.line:after{content:'';position:absolute;right:0;top:-4px;width:8px;height:8px;transform:rotate(45deg);background:#191922;border:1px solid var(--focus)}
+.bar{padding:0;height:28px;min-width:3px;top:7px;border-radius:6px;box-shadow:none;border-color:color-mix(in srgb,var(--tone) 66%,transparent);background:color-mix(in srgb,var(--tone) 10%,transparent)}
+.bar i{position:absolute;left:0;height:100%;background:color-mix(in srgb,var(--tone) 28%,transparent);border-radius:5px}
+.bar i:after{content:'';position:absolute;left:0;right:0;top:47%;height:3px;background:var(--tone)}
+.dateinfo{position:absolute;bottom:6px;font:13px Menlo,monospace;color:#c4c5d0;white-space:nowrap;z-index:1;background:#111218dc}
+.card{background:#17181d;border-color:var(--edge);margin-bottom:14px}
+.card h3{margin:6px 0;font-size:22px;overflow-wrap:anywhere}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--edge);margin-top:16px;padding-top:18px;gap:18px}
+.flow div{min-width:0;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}.flow div+div{border-left:1px solid var(--edge);padding-left:18px}
+.flow span{display:block;margin-bottom:8px;font-size:13px} .flow div:last-child span{color:var(--focus)}
+.primary{background:var(--focus);color:#101116;border:none;font-weight:650}.primary:hover{background:var(--ink)}
+.danger{color:#ff9b93}.hint,.quiet{color:var(--muted);line-height:1.5;font-size:15px}.empty{padding:42px 18px;text-align:center;border:1px dashed var(--edge);border-radius:12px;margin:20px 0}
+dialog{width:min(640px,96vw);border:1px solid #484851;background:#17181f;border-radius:18px;color:inherit;padding:24px;max-height:92vh}dialog::backdrop{background:#04050bc4;backdrop-filter:blur(5px)}
+h2{margin:0;font-size:24px;letter-spacing:-.03em}form .between{margin-bottom:15px}
+label{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:14px;color:#ccced6}
+input,textarea,select{font-size:16px;background:#101116;color:var(--ink);width:100%}input[type=checkbox]{width:auto;accent-color:var(--focus)}textarea{resize:vertical}
+.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:15px}.option{flex-direction:row;align-items:center;font-size:16px;margin:6px 0;padding:6px;gap:10px}
+.actions{justify-content:flex-end;margin-top:16px}.err{color:#ffa49b;white-space:normal}
+#toast{position:fixed;z-index:8;bottom:20px;left:50%;transform:translateX(-50%);background:#f7f3ea;color:#101116;padding:12px 18px;border-radius:12px;box-shadow:0 4px 30px #0006}#toast:empty{display:none}
+@media(max-width:1050px){.head,.vision,.card>.between{align-items:flex-start;flex-direction:column}.tools{justify-content:flex-start}.flow{grid-template-columns:repeat(2,1fr)}.flow div+div{border:0;padding:0}.canvas>svg{min-width:1100px}}
+@media(max-width:650px){main{padding:17px 15px}header{padding:10px;gap:4px}.brand{letter-spacing:.1em;font-size:12px;gap:5px;padding:0}header button{font-size:13px;padding:8px}header .row{gap:4px}.canvas>svg{min-width:1120px}.vision,.card,dialog{padding:15px}.cols{column-gap:8px}.head{gap:12px}.tools{gap:6px}button{font-size:14px;padding:10px}.mono,.crumb,.cap{font-size:12px}.flow{grid-template-columns:1fr}.foot .row{gap:12px}.option{padding:3px}.tag{font-size:10px}}
+.branch{cursor:pointer}.grid{padding-right:6px}.rule{right:6px}.trackrow{min-height:64px}
+</style></head>
+<body>
+<header><button class="brand" data-act="home" aria-label="Visionary home"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M1 4h22L5 20h14L1 4M5 4l7 13 7-13" stroke="#efb177" fill="none" stroke-width="1.7"/></svg>VISIONARY</button>
+<div class="row"><button id="mode" data-act="switch"></button><button data-act="backup">Data &amp; backup</button></div></header>
+<main></main><dialog aria-labelledby="heading"><form></form></dialog><div id="toast" role="status"></div>
+<script>
+const W=1600,H=1000, gold='#FFDA54',ink='#F7F3EA',gray='#ABADB3',dim='#858995',copper='#EFB177',edge='#313237'
+let s='',seed=417
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+function add(x){s+=x+'\n'}
+function group(name){add('<g id="'+name+'">')}
+function end(){add('</g>')}
+function box(x,y,w,h,fill,r=0,st='none',op=1,sw=1){add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${st}" stroke-width="${sw}" opacity="${op}"/>`)}
+function dot(x,y,r,c,o=1,st='none',sw=1){add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}" stroke="${st}" stroke-width="${sw}"/>`)}
+function path(d,c,w=1,o=1,f='none',extra=''){add(`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`)}
+function ln(x,y,a,b,c,w=1,o=1,d=''){path(`M${x} ${y}L${a} ${b}`,c,w,o,'none',d?'stroke-dasharray="'+d+'"':'')}
+function txt(x,y,t,size=16,c=ink,b=0,anchor='start',ls=0,mono=false){let family=mono?'DM Mono, Menlo, monospace':size>=30?'Space Grotesk, Helvetica Neue, sans-serif':'Inter, Helvetica Neue, Arial, sans-serif';add(`<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${b?700:400}" text-anchor="${anchor}" letter-spacing="${ls}" fill="${c}">${t.replaceAll('&','&amp;')}</text>`)}
+function cap(x,y,t,c=gray,a='start',z=14){txt(x,y,t,z,c,0,a,1.1,true)}
+function ellipse(x,y,rx,ry,c,o=1){add(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}"/>`)}
+function glow(x,y,r,k='sun',o=1,h=r){ellipse(x,y,r,h,'url(#'+k+')',o)}
+const shapes={
+Career:'M3 7h18v13H3z M8 7V4h8v3 M3 11q9 4 18 0 M12 12v3',
+Money:'M3 7V5l14-2v4 M3 7h17v13H3z M20 11h-6v5h6 M16 13.5h.5',
+'Self-Growth':'M3 20h18M6 16l4-5 3 2 7-9 M14 4h6v6',
+Health:'M2 12h5l3-8 4 16 3-8h5',
+Appearance:'M10 3Q10 11 2 12Q10 13 10 21Q11 13 18 12Q11 11 10 3ZM19 2v6M16 5h6',
+Environment:'M2 11L12 3l10 8M5 10v11h5v-7h4v7h5V10',
+Family:'M2 20v-2a6 5 0 0 1 12 0v2M11 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M15 5q6 2 1 6M17 14q5 1 5 6',
+Love:'M12 21C8 17 2 13 2 8A5.3 5.3 0 0 1 12 6A5.3 5.3 0 0 1 22 8C22 13 16 17 12 21Z',
+Friends:'M5 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 21q6-10 12 0 M15 3a3 3 0 1 0 .1 0M13 13q6-2 9 4',
+Community:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+Spirituality:'M12 20Q1 20 2 9Q11 10 12 20Q23 20 22 9Q13 10 12 20M8 9Q9 5 12 2Q15 5 16 9',
+Recreation:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 7l7 5-7 5z',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',
+cal:'M3 6h18v15H3zM3 11h18M8 3v5M16 3v5',
+arrow:'M5 19L19 5M6 5h13v13',check:'M4 12l5 5L20 6',
+clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+mark:'M1 4h22L5 20h14L1 4M5 4l7 13 7-13'}
+function icon(x,y,k,c=gray,w=21){add(`<g transform="translate(${x-w/2},${y-w/2}) scale(${w/24})">`);path(shapes[k],c,1.75);end()}
+function badge(x,y,w,t,c=gold){box(x,y,w,26,c,6,'none',.105);cap(x+w/2,y+18,t,c,'middle',12)}
+function jewel(x,y,c,r=6,f='none'){path(`M${x} ${y-r}l${r} ${r}-${r} ${r}-${r}-${r}Z`,c,1.5,1,f)}
+const names=['Career','Money','Self-Growth','Health','Appearance','Environment','Family','Love','Friends','Community','Spirituality','Recreation']
+const cols=[gold,'#FF9C5F','#BDA0FF','#49DEB5','#F197AD','#96CB75','#F3AF82','#FA7595','#7FADFF','#63D7F0','#C18AE9','#89D7B4']
+function overview(){
+ seed=417;s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="26 151 1548 772" aria-label="Life timeline"> <defs>`;for(const [k,c] of Object.entries({sun:gold,ivory:'#FFF3D6',amber:'#FF8A38',blue:'#39537A'}))add(`<radialGradient id="${k}"><stop stop-color="${c}" stop-opacity=".88"/><stop offset=".26" stop-color="${c}" stop-opacity=".33"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`)
+add('<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#14151A"/><stop offset=".46" stop-color="#0A0C11"/><stop offset="1" stop-color="#101116"/></linearGradient><linearGradient id="panel" x2="1" y2=".4"><stop stop-color="#24211B"/><stop offset="1" stop-color="#15161A"/></linearGradient></defs>')
+;let X=253,X1=1549,cy=551,dx=1296/count,xc=X+1296*ratio(day)
+ group('Calendar');cap(46,207,'LIFE AREAS',gray)
+
+ for(let j=0;j<=count;j++){
+ let x=X+dx*j,m=first+j,jan=m%12===0
+ ln(x,229,x,874,'#9EA5BC',1,jan?.21:j%3==0?.1:.05)
+ ln(x,cy-8,x,cy+8,copper,1,.63)
+ if(j===count)continue
+ if(count<=15||jan&&count-j>1||(!j&&12-m%12>3))cap(x+3,213,count<=15?monthName(m)+' '+String(Math.floor(m/12)).slice(-2):String(Math.floor(m/12)),ink,'start',18)
+ if(count>15)txt(x+dx/2,904,monthName(m)[0],16,gray,0,'middle',0,true)
+ if(jan)glow(x,cy,35,'amber',.7)
+ }
+ for(let j=0;j<900;j++){let x=235+rand()*1320,y=234+rand()*635;dot(x,y,.25+rand()*.9,'#E9D7B6',.08+rand()*.3)}
+ for(let j=0;j<450;j++){let x=X+rand()*1296,y=cy+(rand()-.5)*135*rand();dot(x,y,.2+rand(),'#FFB170',.1+rand()*.52)}
+ end()
+ group('Central-timeline')
+ glow(844,cy,845,'amber',.27,68);glow(850,cy,893,'amber',.5,10)
+ for(let j=0;j<23;j++){let d='';for(let k=0;k<=324;k++){
+ let x=X+k*4,y=cy+Math.sin(k*.057+j*.32)*(3+3*Math.cos(k*.11+j*.5))+.88*Math.sin(k*.25+j)*rand()
+ d+=(k?'L':'M')+x+' '+y.toFixed(2)}
+ path(d,'#FF9E51',.72,.32)}
+ ln(X-22,cy,X1+6,cy,'#FFA559',5,.36);ln(X-22,cy,X1+6,cy,'#FFEAC4',1.9)
+ cap(47,556,'TIMELINE',copper);ln(145,cy,238,cy,copper,1.2,.72)
+ end()
+ for(let j=0;j<12;j++){
+ let up=j<6,i=up?5-j:j-6,sign=up?-1:1,dist=61+i*46,yy=cy+sign*dist,c=cols[j],active=j===plan.focus; if(!visible.has(j))continue
+ add('<g class="branch" data-act="area" data-i="'+j+'">')
+ if(active){box(33,yy-20,184,40,c,10,c,.13);glow(132,yy,116,'sun',.095,31);}
+ icon(56,yy,names[j],c,21);txt(79,yy+6,names[j],17,active?c:'#E2E3E8',active?1:0)
+ ln(214,yy,250,yy,c,1,.55,'2 5');dot(251,yy,2.8,c)
+ let yOf=(x,offset=0)=>{
+ let t=x-X, phase=j*3.12;
+ let base=1-Math.exp(-Math.pow(t/(59-3.6*i),1.65))
+ let field=6*Math.sin(t*.014+phase)+4*Math.sin(t*.024+phase*.2)+3*Math.sin(t*.007+phase)
+ let fall=21*(1+Math.sin(t*.008+sign*.6))*Math.exp(-(((t-760)/235)**2))
+ let wave=offset*(.55*Math.sin(t*.035+j+offset*.24)+.75*Math.sin(t*.017+offset*.19)+.33*Math.sin(t*.078+j)+.18*Math.sin(t*.34+j+offset))
+ return cy+sign*base*(dist+field-fall*(i+1)/6+wave)
+ }
+ let main=''
+ for(let k=0;k<=432;k++){let x=X+k*3;main+=(k?'L':'M')+x+' '+yOf(x).toFixed(2)}
+ for(let [w,o] of [[25,.022],[14,.048],[7,.079],[3,.2]])path(main,c,w,active?o*2:o*.6)
+ for(let k=0;k<(active?15:6);k++){
+ let d='',z=(rand()-.5)*(active?22:13)
+ for(let l=0;l<=324;l++){let x=X+l*4;d+=(l?'L':'M')+x+' '+yOf(x,z).toFixed(2)}
+ path(d,c,k%2?.65:1,active?.33:.18)}
+ path(main,c,active?2:1.45,active?1:.89)
+ for(let l=0;l<(active?275:55);l++){let x=X+rand()*1296;dot(x,yOf(x)+(rand()-.5)*(active?55:26)*rand(),rand()*(active?1.6:1.1),c,rand()*.78)}
+ path(main,'transparent',24)
+ add('<rect role="button" tabindex="0" aria-label="'+names[j]+'" data-act="area" data-i="'+j+'" x="33" y="'+(yy-21)+'" width="200" height="42" fill="transparent"/>')
+ if(active){
+ let x=613,Y=yOf(x)
+ add('<g class="beat">')
+ path(`M${x-16} ${Y}h15l6 -10 6 16 8 -34 9 45 8 -23 6 6h17`,c,2.5)
+ cap(685,Y-15,'IN FOCUS',c,'start',14)
+ end()
+ if(xc>=X&&xc<=X1){
+ let y=yOf(xc)
+ dot(xc,y,23,c,.16);dot(xc,y,12,'#14151a',1,c,2);dot(xc,y,6,c)}
+ }
+ end()
+ let lastMark=-100
+ for(const g of goalsOf(j).sort((a,b)=>(a.completed||a.end).localeCompare(b.completed||b.end))){
+ let x=X+1296*ratio(g.completed||g.end)
+ if(x<X||x>X1)continue
+ let y=yOf(x)
+ if(x-lastMark<20){ln(x,y,x,y+18,c);y+=18;lastMark=-100}else lastMark=x
+ add('<g role="button" tabindex="0" data-act="mark" data-i="'+j+'" data-id="'+g.id+'"><title>'+esc(g.title)+' · '+(g.completed||g.end)+'</title>')
+ dot(x,y,10,'#101016',.85);jewel(x,y,c,7,g.completed?c:'#17191C');end()
+ }
+ }
+ if(xc>=X&&xc<X1){
+ add('<g pointer-events="none">')
+ ln(xc,190,xc,875,ink,1.2,.73);glow(xc,cy,65,'ivory',.8)
+ dot(xc,cy,15,'none',.8,ink);dot(xc,cy,8,'white');dot(xc,875,3,ink)
+ let tx=Math.min(1488,Math.max(314,xc))
+ box(tx-60,153,120,29,ink,6);txt(tx,173,dateLabel(day,true).toUpperCase(),14,'#17171A',1,'middle',0,true)
+ path('M'+tx+' 182L'+xc+' 191',ink,1.2,.8);end()
+ }
+ return s+'</svg>'
+}
+function glyph(key){return '<svg width="20" height="20" viewBox="0 0 24 24"><path d="'+shapes[key]+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'}
+const fields=['Pursuit','Hardships','Achievement','Milestone','Bounty']
+const DAY=86400000, stamp=d=>Date.parse(d+'T00:00:00Z'), iso=t=>new Date(t).toISOString().slice(0,10)
+const current=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date())
+const dateLabel=(s,year=false)=>new Date(stamp(s)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:year?'numeric':undefined,timeZone:'UTC'})
+const month=s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1
+const monthName=m=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m%12]
+const ym=m=>Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0')
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b))
+function ratio(d){
+ const m=month(d),days=new Date(Date.UTC(Math.floor(m/12),m%12+1,0)).getUTCDate()
+ return (m-first+(Number(d.slice(8))-1)/days)/count
+}
+function makeGoal(title,start,end,done,target,kind,values=[]){
+ return {title,start,end,done,target,kind,id:Date.now().toString(36)+Math.random().toString(36).slice(2),completed:'',...Object.fromEntries(fields.map((k,i)=>[k,values[i]||'']))}
+}
+function initial(sample){
+ const p={version:1,sample,focus:0,areas:names.map(name=>({name,vision:'',missions:[]}))}
+ if(sample){
+ p.areas[0].vision='Build reliable platforms and move into AI infrastructure.'
+ p.areas[0].missions=[
+ {title:'Close infrastructure skill gaps',goals:[
+ makeGoal('Test Linux recovery','2027-03-01','2027-05-31',3,5,'Horizon',['Set up a Rocky Linux recovery lab.','Repeat each failure and record the fix.','Pass all five recovery tests independently.','Recovery lab verified.','An evening for an Xplority edit.']),
+ makeGoal('Publish the runbook','2027-06-01','2027-06-07',0,1,'Verizon',['Document the five recovery steps.'])]},
+ {title:'Find a platform role',goals:[
+ makeGoal('Apply to 20 suitable roles','2027-04-01','2027-08-31',5,20,'Horizon',['Shortlist engineering roles in Chennai or remote.']),
+ makeGoal('Tailor one application','2027-05-17','2027-05-23',0,1,'Verizon',['Match a project to the role requirements.'])]}]
+ }
+ return p
+}
+const goodDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&s>='1900-01-01'&&s<='2199-12-31'&&Number.isFinite(stamp(s))&&iso(stamp(s))===s
+function validate(p){
+ const check=(ok,msg)=>{if(!ok)throw Error(msg||'Choose a valid Visionary v1 JSON backup.')}
+ const str=s=>typeof s==='string'&&s.length<=5000
+ const title=s=>str(s)&&s.trim()&&s.length<=120
+ const ids=new Set()
+ check(p?.version===1&&typeof p.sample==='boolean'&&Array.isArray(p.areas)&&p.areas.length===12&&Number.isInteger(p.focus)&&names[p.focus])
+ p.areas.forEach((a,i)=>{
+ check(a.name===names[i]&&str(a.vision)&&Array.isArray(a.missions))
+ for(let m of a.missions){
+ check(title(m.title)&&Array.isArray(m.goals),'Use a mission name of 1–120 characters.')
+ for(let g of m.goals){
+ check(title(g.title)&&str(g.id)&&/^[a-zA-Z0-9-]{1,90}$/.test(g.id)&&!ids.has(g.id))
+ ids.add(g.id)
+ check(['Horizon','Verizon'].includes(g.kind)&&fields.every(k=>str(g[k])))
+ check(goodDate(g.start)&&goodDate(g.end)&&g.start<=g.end,'Set the deadline on or after the start date.')
+ check(Number.isSafeInteger(g.done)&&Number.isSafeInteger(g.target)&&g.done>=0&&g.done<=g.target&&g.target>0,'Progress must be between zero and the target.')
+ check(g.completed===''||(goodDate(g.completed)&&g.completed>=g.start&&g.done===g.target),'Completion needs full progress and a date on or after the start.')
+ }} })
+ return p
+}
+function markdown(p){
+ let lines=['# Visionary · Life Timeline','',p.sample?'Sample workspace':'My plan','']
+ for(let a of p.areas){
+ lines.push('## '+a.name,a.vision,'')
+ for(let m of a.missions){
+ lines.push('### '+m.title,'')
+ for(let g of m.goals){
+ lines.push('- ['+(g.completed?'x':' ')+'] '+g.title+' ('+g.done+'/'+g.target+')','  - '+g.kind+' · '+g.start+' – '+g.end)
+ if(g.completed)lines.push('  - Completed '+g.completed)
+ for(let f of fields)if(g[f])lines.push('  - **'+f+'** — '+g[f].replaceAll('\n','\n    '))
+ lines.push('')
+ }}}
+ return lines.join('\n')
+}
+// Same v1 schema on disk (macOS) and in the standalone browser edition.
+const bridge=globalThis.webkit?.messageHandlers?.visionary
+const dataKey='visionary.local.v1'
+let temporary=false,revision=0,book={revision:0,mode:'demo'},saving=false
+async function readBook(){
+ const raw=bridge?await bridge.postMessage({action:'read'}):localStorage.getItem(dataKey)
+ if(!raw)return {revision:0,mode:'demo'}
+ const b=JSON.parse(raw)
+ if(!['mine','demo'].includes(b.mode)||!Number.isSafeInteger(b.revision))throw Error('Unrecognized save.')
+ for(const k of ['mine','demo'])if(b[k]&&validate(b[k]).sample!==(k==='demo'))throw Error('Wrong workspace.')
+ return b
+}
+async function commit(next,undo=true){
+ if(saving)throw Error('Save in progress.')
+ validate(next)
+ const mode=next.sample?'demo':'mine'
+ const b={...book,mode,revision:revision+1,[mode]:next}
+ if(undo)b[mode+'Undo']=plan
+ saving=true
+ try{
+ if(!temporary){
+ const json=JSON.stringify(b)
+ if(bridge)await bridge.postMessage({action:'save',text:json,revision})
+ else{
+ if((await readBook()).revision!==revision)throw Error('New changes in another tab. Reload before editing.')
+ localStorage.setItem(dataKey,json)
+ }}
+ book=b;plan=next;revision=b.revision
+ }finally{saving=false}
+}
+async function download(ext){
+ const text=ext==='md'?markdown(plan):JSON.stringify(plan,null,2)
+ const file='Visionary-'+book.mode+'-'+current()+'.'+ext
+ if(bridge)return bridge.postMessage({action:'export',file,text})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type:ext==='md'?'text/markdown':'application/json'}));a.download=file
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog'),form=$('form')
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const all=()=>new Set(names.map((_,i)=>i))
+const tally=i=>{const m=plan.areas[i].missions.length,g=goalsOf(i).length;return m+' mission'+(m===1?'':'s')+' · '+g+' goal'+(g===1?'':'s')}
+let plan,area=-1,selected='',visible=all(),first=2027*12,count=48,day,period,submitter,timer
+const goalsOf=i=>plan.areas[i].missions.flatMap(m=>m.goals)
+const curr=()=>plan.areas[area]
+const button=(act,t,cls='',attrs='')=>`<button type="button" data-act="${act}" class="${cls}" ${attrs}>${t}</button>`
+function notify(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',3700)}
+function home(){area=-1;selected='';first=2027*12;count=48;if(!plan.sample&&month(day)<first)first=month(day);render()}
+function zoom(m){first=clamp(m-2,1900*12,2199*12+6);count=6}
+function openArea(i,gid=''){
+ if(area<0)period=[first,count]
+ const keep=area<0&&count<48&&!gid
+ area=i
+ const goals=goalsOf(i),g=goals.find(g=>g.id===gid)||goals.find(g=>g.start<=day&&g.end>=day&&!g.completed)||goals[0]
+ selected=g?.id||''
+ if(!keep)zoom(gid&&g?month(g.completed||g.end):g&&(day<g.start||day>g.end)?month(g.start):month(day))
+ render()
+}
+function back(){if(area>=0){area=-1;[first,count]=period;render()}else home()}
+const spanTitle=()=>count===48&&first%12===0?Math.floor(first/12)+' – '+(Math.floor(first/12)+3):monthName(first)+(Math.floor(first/12)!==Math.floor((first+count-1)/12)?' '+Math.floor(first/12):'')+' – '+monthName(first+count-1)+' '+Math.floor((first+count-1)/12)
+function render(){
+ let detail=area>=0,focus=detail?area:plan.focus
+ document.documentElement.style.setProperty('--focus',cols[focus])
+ $('#mode').textContent=plan.sample?'Open my plan':'View sample'
+ $('#mode').title=plan.sample?'Switch to my plan':'Switch to sample plan'
+ let range=spanTitle()
+ main.innerHTML=`<div class="between head"><div>${detail?button('back','‹ Life timeline','crumb'):'<span class="cap">Mission Control</span>'}
+ <h1>${detail?glyph(names[area])+names[area]+(area===plan.focus?'<span class="tag">In focus</span>':''):'Life Timeline'}</h1></div>
+ <div class="tools">${button('areas',glyph('layers')+(detail?names[area]:visible.size===12?'All 12 areas':visible.size+' selected')+' ⌄')}
+ <div class="segments">${button('years','Years',count>15?'on':'')}${button('months','Months',count<=15?'on':'')}</div>
+ ${button('prev','‹','','aria-label="Earlier"')}${button('dates',glyph('cal')+range)}${button('next','›','','aria-label="Later"')}</div></div>
+ ${detail?areaView():`<div class="canvas">${overview()}</div>`}
+ <div class="foot"><div class="row"><span>${temporary?'Session only · Export before closing':plan.sample?'Sample data':'My plan'} · ${dateLabel(day,true)}</span>
+ ${!detail?'<span>◇ Planned &nbsp; ◆ Achieved</span>':''}</div>
+ ${!detail?button('area',names[focus]+' · '+tally(focus),'flat','data-i="'+focus+'"'):button('focus',focus===plan.focus?'Active branch':'Set as active branch','flat')}
+ </div>`
+}
+function barRange(a,b){
+ let start=ratio(a),end=ratio(iso(stamp(b)+DAY))
+ if(start>=1||end<=0)return null
+ return {x:Math.max(0,start),w:Math.min(1,end)-Math.max(0,start),start,end}
+}
+function cssRange(t){return '--x:'+100*t.x+'%;--w:'+100*t.w+'%'}
+function areaView(){
+ const a=curr(),goals=goalsOf(area),g=goals.find(x=>x.id===selected)||goals[0]
+ selected=g?.id||''
+ let out=`<div class="vision between"><div><span class="mono">Vision</span><strong>${esc(a.vision)||'What do you want for '+a.name+'?'}</strong></div><div class="row">${button('vision','Edit vision')}${button('mission','+ Mission','primary')}</div></div>`
+ if(!a.missions.length)return out+'<div class="empty"><h2>No missions yet</h2><p class="hint">Start with one mission for '+a.name+'. Then add a short or long-term goal.</p>'+button('mission','Add first mission','primary')+'</div>'
+ let tick=''
+ for(let i=0;i<count;i++)tick+='<span class="tick" style="width:'+100/count+'%">'+(count<=15?monthName(first+i):((first+i)%12===0||i===0?Math.floor((first+i)/12):''))+'</span>'
+ out+='<div class="between"><span class="quiet">'+a.missions.length+' missions · '+goals.length+' goals</span>'+button('goal','+ Goal')+'</div><div class="table"><div class="grid" style="--step:'+100/count+'%"><div class="trackrow axis"><span class="mono">Missions / Goals</span><div class="track">'+tick+'</div></div>'
+ a.missions.forEach((m,i)=>{
+ const dates=m.goals.flatMap(g=>[g.start,g.end]).sort(),t=dates.length&&barRange(dates[0],dates.at(-1))
+ out+=`<div class="trackrow mission"><div class="mname">${button('mission',esc(m.title),'bare','data-i="'+i+'" title="Edit mission"')}${button('goal','+','','data-i="'+i+'" aria-label="Add goal"')}</div><div class="track">${t?'<span class="line" style="'+cssRange(t)+'"></span>':''}</div></div>`
+ for(let item of m.goals){
+ const r=barRange(item.start,item.end),p=item.done/item.target
+ const text=dateLabel(item.start,true)+' – '+dateLabel(item.end,true)+' · '+item.done+'/'+item.target
+ out+=`<div class="trackrow" style="--tone:${item.kind==='Horizon'?'var(--focus)':copper}">
+ ${button('choose','<span class="type">'+item.kind+'</span>'+esc(item.title)+(item.completed?' ✓':''),'goal bare '+(item===g?'sel':''),'data-id="'+item.id+'"')}
+ <div class="track">${r?`<button class="bar" data-act="choose" data-id="${item.id}" aria-label="${esc(item.title)} dates" style="${cssRange(r)}"><i style="width:${100*clamp((p*(r.end-r.start)+r.start-r.x)/r.w,0,1)}%"></i></button>`:''}
+ <span class="dateinfo" style="left:${r?Math.min(53,r.x*100):1}%">${r?'':'Outside view · '}${text}</span></div></div>`
+ }
+ })
+ const q=ratio(day)
+ if(q>=0&&q<1)out+='<div class="rule"><div class="now" style="left:'+100*q+'%"></div><div class="stamp" style="left:'+clamp(q*100,10,90)+'%">'+dateLabel(day,true)+'</div></div>'
+ out+='</div></div>'
+ if(!g)return out+'<p class="hint">Use + beside a mission to give it a goal.</p>'
+ const elapsed=Math.round((stamp(g.completed||day)-stamp(g.start))/DAY),left=Math.round((stamp(g.end)-stamp(day))/DAY)
+ let timing=g.completed?'Completed '+dateLabel(g.completed,true)+' · '+(elapsed+1)+' calendar days':elapsed<0?'Starts in '+(-elapsed)+' days':elapsed+' days elapsed · '+(left<0?-left+' days overdue':left?left+' days left':'Due today')
+ return out+`<section class="card"><div class="between"><div><span class="mono">Selected goal</span><h3>${esc(g.title)}</h3><div class="quiet">${timing}</div></div><div class="row">
+ ${button('edit','Edit goal')}${button('minus','−','','aria-label="Reduce progress" '+(!g.done?'disabled':''))}<b>${g.done} / ${g.target}</b>${button('plus','+','','aria-label="Increase progress" '+(g.done===g.target?'disabled':''))}
+ ${button('finish',g.completed?'Reopen':'Complete','primary')}</div></div>
+ <div class="flow">${fields.map(k=>'<div><span class="cap">'+k+'</span>'+esc(g[k]||'—')+'</div>').join('')}</div></section>`
+}
+function modal(title,html,callback,label='Save',extra=''){
+ submitter=callback
+ form.innerHTML='<div class="between"><h2 id="heading">'+esc(title)+'</h2>'+button('cancel','×','bare','aria-label="Close"')+'</div>'+html+'<p class="err" role="alert"></p><div class="row actions">'+extra+(callback?'<button class="primary" type="submit">'+label+'</button>':'')+'</div>'
+ dialog.showModal()
+}
+const input=(label,key,v='',type='text',extras='required maxlength="120"')=>`<label>${label}<input name="${key}" type="${type}" value="${esc(v)}" ${extras}></label>`
+const note=(key,v)=>'<label>'+key+'<textarea name="'+key+'" rows="2" maxlength="5000">'+esc(v)+'</textarea></label>'
+function editGoal(index=0,existing=null){
+ let m=existing?curr().missions.findIndex(m=>m.goals.includes(existing)):index
+ const date=ratio(day)>=0&&ratio(day)<1?day:ym(first)+'-01'
+ const g=existing||makeGoal('',date,iso(stamp(date)+6*DAY),0,1,'Verizon')
+ const choices=curr().missions.map((m,i)=>'<option value="'+i+'">'+esc(m.title)+'</option>').join('')
+ modal(existing?'Edit goal':'New goal',input('Goal','title',g.title)+'<div class="cols"><label>Mission<select name="mission">'+choices+'</select></label><label>Goal type<select name="kind"><option>Verizon</option><option>Horizon</option></select></label>'+
+ input('Start','start',g.start,'date')+input('Deadline','end',g.end,'date')+input('Done','done',g.done,'number','required min="0"')+input('Target','target',g.target,'number','required min="1"')+'</div>'+
+ input('Completed on (optional)','completed',g.completed,'date','')+fields.map(k=>note(k,g[k])).join(''),
+ async f=>{
+ let obj={...g,...f,title:f.title.trim(),target:Number(f.target),done:Number(f.done)}
+ delete obj.mission
+ const p=structuredClone(plan),ms=p.areas[area].missions
+ if(existing&&m===Number(f.mission))ms[m].goals[ms[m].goals.findIndex(x=>x.id===g.id)]=obj
+ else{if(existing)ms[m].goals=ms[m].goals.filter(x=>x.id!==g.id);ms[Number(f.mission)].goals.push(obj)}
+ await commit(p);selected=obj.id;if(!barRange(obj.start,obj.end))zoom(month(obj.start))
+ },'Save goal',existing?button('deleteGoal','Delete','danger'):'')
+ form.elements.mission.value=m;form.elements.kind.value=g.kind
+}
+async function mutate(fn){const p=structuredClone(plan);fn(p,p.areas[area]);await commit(p)}
+function backup(){
+ modal('Data & backup','<p class="hint">'+(temporary?'Storage unavailable. Export before closing.':bridge?'Saved on this Mac in Application Support.':'Saved in this browser for this file or address. Moving the file or clearing browser data can separate you from your plan.')+' Use JSON to transfer a plan. Markdown is for reading.</p><div class="row">'+button('json','Export JSON','primary')+button('md','Export Markdown')+button('undo','Undo last edit','',book[book.mode+'Undo']?'':'disabled')+'</div><hr><label>Restore JSON into '+(plan.sample?'Sample':'My plan')+'<input type="file" name="file" accept=".json,application/json" required></label><p class="hint">Restoring replaces the current workspace. The other workspace stays separate.</p>',
+ async(_,data)=>{
+ const file=data.get('file')
+ if(file.size>5000000)throw Error('Choose a JSON file smaller than 5 MB.')
+ const p=validate(JSON.parse(await file.text()))
+ if(p.sample!==plan.sample)throw Error('Switch to '+(p.sample?'Sample':'My plan')+' before importing this backup.')
+ await commit(p);home()
+ },'Restore JSON')
+}
+function failure(e){const msg=e.message||String(e);if(dialog.open)form.querySelector('.err').textContent=msg;else notify(msg)}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ try{const data=new FormData(form);await submitter(Object.fromEntries(data),data);dialog.close();render()}catch(e){failure(e)}
+}
+async function act(el){
+ const action=el.dataset.act,i=Number(el.dataset.i),g=area>=0&&goalsOf(area).find(x=>x.id===selected)
+ switch(action){
+ case 'home':return home()
+ case 'back':return back()
+ case 'cancel':return dialog.close()
+ case 'switch':{
+ const mode=plan.sample?'mine':'demo'
+ await commit(book[mode]||initial(mode==='demo'),false)
+ day=plan.sample?'2027-05-18':current()
+ visible=all();home();notify(plan.sample?'Sample plan · 18 May 2027':'My plan · using today’s date in India')
+ return}
+ case 'data':case 'backup':return backup()
+ case 'md':case 'json':return download(action)
+ case 'undo':await commit(book[book.mode+'Undo']);dialog.close();break
+ case 'area':case 'mark':dialog.close();return openArea(i,el.dataset.id)
+ case 'areas':
+ if(area>=0)return modal('Open a life area','<div class="cols">'+names.map((k,j)=>button('area',glyph(k)+k,'bare','data-i="'+j+'" style="color:'+cols[j]+'"')).join('')+'</div>')
+ return modal('Visible branches','<div class="row">'+button('all','All 12')+button('only','Focus only')+'</div><div class="cols">'+names.map((k,j)=>'<label class="option" style="color:'+cols[j]+'"><input type="checkbox" name="area" value="'+j+'" '+(visible.has(j)?'checked':'')+'>'+k+'</label>').join('')+'</div>',(_,d)=>{
+ const list=d.getAll('area').map(Number);if(!list.length)throw Error('Select at least one area.');visible=new Set(list)
+ },'Apply')
+ case 'only':case 'all':for(let c of form.querySelectorAll('input'))c.checked=action==='all'||Number(c.value)===plan.focus;return
+ case 'dates':return modal('Timeline range','<div class="cols">'+input('From','first',ym(first),'month')+input('Through','last',ym(first+count-1),'month')+'</div><p class="hint">Show 1 to 48 months. This changes the view only.</p>',f=>{
+ if(!goodDate(f.first+'-01')||!goodDate(f.last+'-01')||month(f.last)<month(f.first)||month(f.last)-month(f.first)>=48)throw Error('Choose 1–48 months between 1900 and 2199.')
+ first=month(f.first);count=month(f.last)-first+1
+ },'Apply',button('today',plan.sample?'Sample date':'Today'))
+ case 'today':dialog.close();zoom(month(day));break
+ case 'years':first=clamp((first>=2027*12&&first<2031*12?2027:Math.floor(first/12))*12,1900*12,2196*12);count=48;break
+ case 'months':zoom(ratio(day)>=0&&ratio(day)<1?month(day):first+2);break
+ case 'prev':case 'next':first=clamp(first+(action==='prev'?-count:count),1900*12,2200*12-count);break
+ case 'focus':await mutate(p=>p.focus=area);visible.add(area);break
+ case 'vision':return modal('Edit vision',note('Vision',curr().vision),f=>mutate((_,a)=>a.vision=f.Vision.trim()))
+ case 'mission':{
+ const existing=Number.isInteger(i)
+ return modal(existing?'Edit mission':'New mission',input('Mission','title',existing?curr().missions[i].title:''),f=>mutate((_,a)=>{
+ if(existing)a.missions[i].title=f.title.trim()
+ else a.missions.push({title:f.title.trim(),goals:[]})
+ }),'Save mission',existing&&!curr().missions[i].goals.length?button('deleteMission','Delete empty mission','danger','data-i="'+i+'"'):'')}
+ case 'deleteMission':await mutate((_,a)=>a.missions.splice(i,1));dialog.close();break
+ case 'goal':return editGoal(i||0)
+ case 'edit':return editGoal(0,g)
+ case 'choose':{
+ selected=el.dataset.id
+ const obj=goalsOf(area).find(x=>x.id===selected)
+ if(!barRange(obj.start,obj.end))zoom(month(obj.start))
+ render();$('.card').scrollIntoView({block:'nearest'});return}
+ case 'deleteGoal':return modal('Delete this goal?','<p>'+esc(g.title)+'</p>',()=>mutate((_,a)=>a.missions.forEach(m=>m.goals=m.goals.filter(x=>x.id!==g.id))),'Delete goal')
+ case 'finish':if(!g.completed)return modal('Record achievement',input('Actual completion date','completed',day,'date')+'<p class="hint">This sets progress to '+g.target+' and records the milestone. The original deadline stays in the plan.</p>',f=>mutate((_,a)=>{
+ const x=a.missions.flatMap(m=>m.goals).find(q=>q.id===selected);x.done=x.target;x.completed=f.completed
+ }),'Confirm completion')
+ case 'plus':case 'minus':await mutate((_,a)=>{
+ const x=a.missions.flatMap(m=>m.goals).find(q=>q.id===selected)
+ x.completed='';x.done+=action==='plus'?1:action==='minus'?-1:0
+ });break
+ default:return
+ }
+ render()
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b).catch(failure)})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!dialog.open&&area>=0)back()
+ if(['Enter',' '].includes(e.key)&&e.target.matches('[role=button]')){e.preventDefault();act(e.target).catch(failure)}
+})
+async function start(){
+ try{book=await readBook();revision=book.revision}catch{temporary=true}
+ plan=book[book.mode]||initial(book.mode==='demo')
+ day=plan.sample?'2027-05-18':current()
+ home()
+ if(temporary)notify('Local storage unavailable. Use JSON export to keep changes.')
+ setInterval(()=>{if(!plan.sample&&!dialog.open&&day!==current()){day=current();render()}},60000)
+}
+start()
+</script></body></html>

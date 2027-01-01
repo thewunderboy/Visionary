@@ -18,6 +18,16 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         return context, page
 
     context, page = launch()
+    page.keyboard.press('Control+k')
+    search = page.get_by_role('searchbox')
+    search.fill('RUNBOOK')
+    assert page.locator('.match').count() == 1
+    page.locator('select[name=status]').select_option('week')
+    assert page.locator('.match').count() == 0
+    page.locator('select[name=status]').select_option('all')
+    search.press('Enter')
+    assert page.locator('.card h3').inner_text() == 'Publish the runbook'
+    page.locator('[data-act=back]').click()
     assert page.evaluate('async()=>{'+(root/'check.js').read_text()+'}') == 'PASS'
     context.close()
     context, page = launch()
@@ -38,7 +48,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
                 click('back')
                 assert rect.evaluate('e=>document.activeElement===e')
     click('switch')
-    page.get_by_role('button', name='Money', exact=True).click()
+    page.get_by_text('View sample',exact=True).wait_for()
+    click('find')
+    page.locator('select[name=status]').select_option('completed')
+    assert page.locator('.match').count() == 1
+    page.locator('.match').click()
+    assert page.locator('h1').inner_text().startswith('Money')
     assert page.locator('.card h3').inner_text() == 'Disposable goal'
     assert page.locator('[data-act=finish]').inner_text() == 'Reopen'
     click('backup')

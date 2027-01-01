@@ -100,3 +100,21 @@ async function download(ext){
  a.href=URL.createObjectURL(new Blob([text],{type:ext==='md'?'text/markdown':'application/json'}));a.download=file
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+
+// ISO calendar dates compare in chronological order, including across years.
+function findGoals(workspace,today,query='',filter='all'){
+ const needle=query.trim().toLowerCase()
+ const weekEnd=iso(stamp(today)+6*DAY)
+ const matches=[]
+ workspace.areas.forEach((a,i)=>{
+  for(const mission of a.missions){
+   for(const goal of mission.goals){
+    const status=goal.completed?'completed':goal.end<today?'overdue':goal.end<=weekEnd?'week':'later'
+    if(filter!=='all'&&filter!==status&&!(filter==='open'&&!goal.completed))continue
+    if(![a.name,mission.title,goal.title].some(value=>value.toLowerCase().includes(needle)))continue
+    matches.push({i,mission:mission.title,goal,status})
+   }
+  }
+ })
+ return matches.sort((a,b)=>Number(!!a.goal.completed)-Number(!!b.goal.completed)||a.goal.end.localeCompare(b.goal.end))
+}

@@ -8,6 +8,20 @@ vm.runInNewContext(js.trim().replace(/start\(\)$/,'')+`
  plan=initial(true);validate(plan);day='2027-05-18'
  assert.equal((overview().match(/class="branch"/g)||[]).length,12)
  assert.equal(goalsOf(0).length,4)
+ const sample=structuredClone(plan)
+ const [past,soon]=sample.areas[0].missions[0].goals
+ past.end='2027-05-17'
+ soon.start=day;soon.end='2027-05-24'
+ assert.equal(findGoals(sample,day,'  CAREer ').length,4)
+ assert.equal(findGoals(sample,day,'skill gaps','overdue')[0].goal,past)
+ assert.equal(findGoals(sample,day,'runbook','week')[0].goal,soon)
+ soon.end='2027-05-25'
+ assert.equal(findGoals(sample,day,'runbook','week').length,0)
+ past.completed=day;past.done=past.target
+ assert.equal(findGoals(sample,day,'','overdue').length,0)
+ assert.equal(findGoals(sample,day,'','completed')[0].goal,past)
+ assert.equal(findGoals(sample,day,'','open').length,3)
+ assert.equal(findGoals(initial(false),day).length,0)
  assert.equal(goodDate('2028-02-29'),true);assert.equal(goodDate('2027-02-29'),false)
  assert.equal(barRange('2026-01-01','2026-01-02'),null)
  assert(barRange('2026-01-01','2027-02-02').w>0)

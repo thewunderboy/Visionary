@@ -1,4 +1,10 @@
-# Visionary • Mission Control 1.0
+# Visionary • Mission Control — v2 development
+
+## Find goals
+
+Choose **Find goals** or press **⌘K** on Mac or **Ctrl+K** in Chromium. Search by goal, mission or life area across the current plan, including branches hidden on the timeline. Choose a result to open its goal. Press Enter in the search box to open the first match.
+
+Open goals appear first in deadline order. **Due in next 7 days** covers today and the following six calendar days. Goals stay open until you record completion, even at full progress. Search runs offline and uses the existing v1 plan format. The release scripts still target v1.0.
 
 ## First run on Mac
 

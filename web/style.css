@@ -76,3 +76,12 @@ button:active:not(:disabled){filter:brightness(1.2)}
 dialog{overflow:auto;overscroll-behavior:contain}
 .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 #toast{pointer-events:none}
+.finder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.match{width:100%;text-align:left;justify-content:space-between;margin-bottom:8px;border-left:3px solid var(--tone);padding:13px}
+.match span{min-width:0;overflow-wrap:anywhere}
+.match small{display:block;font-size:13px;color:var(--muted)}
+.match span small{margin-top:5px}
+.match>small{flex:none}
+.match.overdue>small{color:#ffa49b}
+.match.completed>small{color:#49deb5}
+@media(max-width:650px){.finder{grid-template-columns:1fr;gap:0}.match{align-items:start;flex-direction:column}header{flex-wrap:wrap}}

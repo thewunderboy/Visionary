@@ -79,10 +79,19 @@ button:active:not(:disabled){filter:brightness(1.2)}
 dialog{overflow:auto;overscroll-behavior:contain}
 .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 #toast{pointer-events:none}
+.finder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.match{width:100%;text-align:left;justify-content:space-between;margin-bottom:8px;border-left:3px solid var(--tone);padding:13px}
+.match span{min-width:0;overflow-wrap:anywhere}
+.match small{display:block;font-size:13px;color:var(--muted)}
+.match span small{margin-top:5px}
+.match>small{flex:none}
+.match.overdue>small{color:#ffa49b}
+.match.completed>small{color:#49deb5}
+@media(max-width:650px){.finder{grid-template-columns:1fr;gap:0}.match{align-items:start;flex-direction:column}header{flex-wrap:wrap}}
 </style></head>
 <body>
 <header><button class="brand" data-act="home" aria-label="Visionary home"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M1 4h22L5 20h14L1 4M5 4l7 13 7-13" stroke="#efb177" fill="none" stroke-width="1.7"/></svg>VISIONARY</button>
-<div class="row"><button id="mode" data-act="switch"></button><button data-act="backup">Data &amp; backup</button></div></header>
+<div class="row"><button data-act="find" aria-keyshortcuts="Meta+K Control+K">Find goals</button><button id="mode" data-act="switch"></button><button data-act="backup">Data &amp; backup</button></div></header>
 <main></main><dialog aria-labelledby="heading"><form></form></dialog><div id="toast" role="status"></div>
 <script>
 const W=1600,H=1000, gold='#FFDA54',ink='#F7F3EA',gray='#ABADB3',dim='#858995',copper='#EFB177',edge='#313237'
@@ -310,6 +319,24 @@ async function download(ext){
  a.href=URL.createObjectURL(new Blob([text],{type:ext==='md'?'text/markdown':'application/json'}));a.download=file
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+
+// ISO calendar dates compare in chronological order, including across years.
+function findGoals(workspace,today,query='',filter='all'){
+ const needle=query.trim().toLowerCase()
+ const weekEnd=iso(stamp(today)+6*DAY)
+ const matches=[]
+ workspace.areas.forEach((a,i)=>{
+  for(const mission of a.missions){
+   for(const goal of mission.goals){
+    const status=goal.completed?'completed':goal.end<today?'overdue':goal.end<=weekEnd?'week':'later'
+    if(filter!=='all'&&filter!==status&&!(filter==='open'&&!goal.completed))continue
+    if(![a.name,mission.title,goal.title].some(value=>value.toLowerCase().includes(needle)))continue
+    matches.push({i,mission:mission.title,goal,status})
+   }
+  }
+ })
+ return matches.sort((a,b)=>Number(!!a.goal.completed)-Number(!!b.goal.completed)||a.goal.end.localeCompare(b.goal.end))
+}
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog'),form=$('form')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const all=()=>new Set(names.map((_,i)=>i))
@@ -421,6 +448,30 @@ function editGoal(index=0,existing=null){
  form.elements.mission.value=m;form.elements.kind.value=g.kind
 }
 async function mutate(fn){const p=structuredClone(plan);fn(p,p.areas[area]);await commit(p)}
+function goalFinder(){
+ modal('Find goals',`
+ <div class="finder"><label>Search this plan<input type="search" name="query" placeholder="Goal, mission or life area" autocomplete="off"></label>
+ <label>Status<select name="status">
+ <option value="all">All goals</option><option value="open">Open</option>
+ <option value="overdue">Overdue</option><option value="week">Due in next 7 days</option>
+ <option value="completed">Completed</option></select></label></div>
+ <p class="quiet" role="status" id="matchCount"></p><div id="matches"></div>`)
+ const query=form.elements.query,filter=form.elements.status
+ function update(){
+  const results=findGoals(plan,day,query.value,filter.value)
+  $('#matchCount').textContent=results.length?results.length+' goal'+(results.length===1?'':'s'):'No matching goals in '+(plan.sample?'Sample':'My plan')+'.'
+  $('#matches').innerHTML=results.map(({i,mission,goal,status})=>{
+   const when=goal.completed?'Completed':status==='overdue'?'Overdue':goal.end===day?'Due today':'Due'
+   const info=names[i]+' · '+esc(mission)+' · '+goal.done+'/'+goal.target
+   const date=when+' · '+dateLabel(goal.completed||goal.end,true)
+   return button('mark','<span><strong>'+esc(goal.title)+'</strong><small>'+info+'</small></span><small>'+date+'</small>',
+    'match '+status,'data-i="'+i+'" data-id="'+goal.id+'" style="--tone:'+cols[i]+'"')
+  }).join('')
+ }
+ query.oninput=filter.onchange=update
+ update()
+ query.focus()
+}
 function backup(){
  modal('Data & backup','<p class="hint">'+(temporary?'Storage unavailable. Export before closing.':bridge?'Saved on this Mac in Application Support.':'Saved in this browser for this file or address. Moving the file or clearing browser data can separate you from your plan.')+' Use JSON to transfer a plan. Markdown is for reading.</p><div class="row">'+button('json','Export JSON','primary')+button('md','Export Markdown')+button('undo','Undo last edit','',book[book.mode+'Undo']?'':'disabled')+'</div><hr><label>Restore JSON into '+(plan.sample?'Sample':'My plan')+'<input type="file" name="file" accept=".json,application/json" required></label><p class="hint">Restoring replaces the current workspace. The other workspace stays separate.</p>',
  async(_,data)=>{
@@ -434,11 +485,13 @@ function backup(){
 function failure(e){const msg=e.message||String(e);if(dialog.open)form.querySelector('.err').textContent=msg;else notify(msg)}
 form.onsubmit=async e=>{
  e.preventDefault()
+ if(!submitter){form.querySelector('.match')?.click();return}
  try{const data=new FormData(form);await submitter(Object.fromEntries(data),data);dialog.close();render()}catch(e){failure(e)}
 }
 async function act(el){
  const action=el.dataset.act,i=Number(el.dataset.i),g=area>=0&&goalsOf(area).find(x=>x.id===selected)
  switch(action){
+ case 'find':return goalFinder()
  case 'home':return home()
  case 'back':return back()
  case 'cancel':return dialog.close()
@@ -501,6 +554,9 @@ async function act(el){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b).catch(failure)})
 document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!dialog.open&&plan){
+  e.preventDefault();return goalFinder()
+ }
  if(e.key==='Escape'&&!dialog.open&&area>=0)back()
  if(['Enter',' '].includes(e.key)&&e.target.matches('[role=button]')){e.preventDefault();act(e.target).catch(failure)}
 })

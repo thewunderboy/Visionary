@@ -109,6 +109,30 @@ function editGoal(index=0,existing=null){
  form.elements.mission.value=m;form.elements.kind.value=g.kind
 }
 async function mutate(fn){const p=structuredClone(plan);fn(p,p.areas[area]);await commit(p)}
+function goalFinder(){
+ modal('Find goals',`
+ <div class="finder"><label>Search this plan<input type="search" name="query" placeholder="Goal, mission or life area" autocomplete="off"></label>
+ <label>Status<select name="status">
+ <option value="all">All goals</option><option value="open">Open</option>
+ <option value="overdue">Overdue</option><option value="week">Due in next 7 days</option>
+ <option value="completed">Completed</option></select></label></div>
+ <p class="quiet" role="status" id="matchCount"></p><div id="matches"></div>`)
+ const query=form.elements.query,filter=form.elements.status
+ function update(){
+  const results=findGoals(plan,day,query.value,filter.value)
+  $('#matchCount').textContent=results.length?results.length+' goal'+(results.length===1?'':'s'):'No matching goals in '+(plan.sample?'Sample':'My plan')+'.'
+  $('#matches').innerHTML=results.map(({i,mission,goal,status})=>{
+   const when=goal.completed?'Completed':status==='overdue'?'Overdue':goal.end===day?'Due today':'Due'
+   const info=names[i]+' · '+esc(mission)+' · '+goal.done+'/'+goal.target
+   const date=when+' · '+dateLabel(goal.completed||goal.end,true)
+   return button('mark','<span><strong>'+esc(goal.title)+'</strong><small>'+info+'</small></span><small>'+date+'</small>',
+    'match '+status,'data-i="'+i+'" data-id="'+goal.id+'" style="--tone:'+cols[i]+'"')
+  }).join('')
+ }
+ query.oninput=filter.onchange=update
+ update()
+ query.focus()
+}
 function backup(){
  modal('Data & backup','<p class="hint">'+(temporary?'Storage unavailable. Export before closing.':bridge?'Saved on this Mac in Application Support.':'Saved in this browser for this file or address. Moving the file or clearing browser data can separate you from your plan.')+' Use JSON to transfer a plan. Markdown is for reading.</p><div class="row">'+button('json','Export JSON','primary')+button('md','Export Markdown')+button('undo','Undo last edit','',book[book.mode+'Undo']?'':'disabled')+'</div><hr><label>Restore JSON into '+(plan.sample?'Sample':'My plan')+'<input type="file" name="file" accept=".json,application/json" required></label><p class="hint">Restoring replaces the current workspace. The other workspace stays separate.</p>',
  async(_,data)=>{
@@ -122,11 +146,13 @@ function backup(){
 function failure(e){const msg=e.message||String(e);if(dialog.open)form.querySelector('.err').textContent=msg;else notify(msg)}
 form.onsubmit=async e=>{
  e.preventDefault()
+ if(!submitter){form.querySelector('.match')?.click();return}
  try{const data=new FormData(form);await submitter(Object.fromEntries(data),data);dialog.close();render()}catch(e){failure(e)}
 }
 async function act(el){
  const action=el.dataset.act,i=Number(el.dataset.i),g=area>=0&&goalsOf(area).find(x=>x.id===selected)
  switch(action){
+ case 'find':return goalFinder()
  case 'home':return home()
  case 'back':return back()
  case 'cancel':return dialog.close()
@@ -189,6 +215,9 @@ async function act(el){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b).catch(failure)})
 document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!dialog.open&&plan){
+  e.preventDefault();return goalFinder()
+ }
  if(e.key==='Escape'&&!dialog.open&&area>=0)back()
  if(['Enter',' '].includes(e.key)&&e.target.matches('[role=button]')){e.preventDefault();act(e.target).catch(failure)}
 })
